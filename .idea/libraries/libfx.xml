@@ -1,0 +1,10 @@
+<component name="libraryTable">
+  <library name="libfx">
+    <CLASSES>
+      <root url="file://$PROJECT_DIR$/.idea/libraries/libfx" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+    <jarDirectory url="file://$PROJECT_DIR$/.idea/libraries/libfx" recursive="false" />
+  </library>
+</component>

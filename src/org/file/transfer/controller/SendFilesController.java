@@ -1,66 +1,79 @@
 package org.file.transfer.controller;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
-import javafx.stage.DirectoryChooser;
-import org.file.transfer.model.Peer;
 import org.file.transfer.network.NetworkManager;
-
 import java.io.File;
 
 public class SendFilesController {
 
-    @FXML
-    private void handleSelectFiles() {
-        Peer connectedPeer = SessionManager.getInstance().getConnectedPeer();
-        if (connectedPeer == null) {
-            showAlert("No Connection", "Please connect to a device in Nearby Devices first.");
-            return;
-        }
+    @FXML private VBox dropZone;
+    @FXML private Label lblSelectedFile;
+    @FXML private TextField tfIp;
+    @FXML private PasswordField tfPasskey;
+    @FXML private Label lblStatus;
+    @FXML private ProgressBar progressBar;
+    @FXML private Label lblSpeed;
+    @FXML private Label lblTime;
 
+    private File selectedFile;
+
+    @FXML
+    public void chooseFile() {
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Select File to Send");
-        File selectedFile = fileChooser.showOpenDialog(null);
+        fileChooser.setTitle("Chọn file để gửi");
+        selectedFile = fileChooser.showOpenDialog(null);
 
         if (selectedFile != null) {
-            sendFileOrFolder(selectedFile, connectedPeer);
+            lblSelectedFile.setText(selectedFile.getName());
+            lblStatus.setText("Đã chọn file. Sẵn sàng gửi.");
         }
     }
 
     @FXML
-    private void handleSelectFolders() {
-        Peer connectedPeer = SessionManager.getInstance().getConnectedPeer();
-        if (connectedPeer == null) {
-            showAlert("No Connection", "Please connect to a device in Nearby Devices first.");
+    public void sendFile() {
+        if (selectedFile == null) {
+            showAlert("Lỗi", "Vui lòng chọn một file để gửi (Browse Files).");
             return;
         }
 
-        DirectoryChooser directoryChooser = new DirectoryChooser();
-        directoryChooser.setTitle("Select Folder to Send");
-        File selectedDirectory = directoryChooser.showDialog(null);
-
-        if (selectedDirectory != null) {
-            sendFileOrFolder(selectedDirectory, connectedPeer);
+        String targetIp = tfIp.getText();
+        if (targetIp == null || targetIp.trim().isEmpty()) {
+            // Tự động lấy IP của máy đang kết nối ở tab Nearby Devices (nếu có)
+            if (SessionManager.getInstance().getConnectedPeer() != null) {
+                targetIp = SessionManager.getInstance().getConnectedPeer().getIpAddress();
+            } else {
+                showAlert("Lỗi", "Vui lòng nhập IP người nhận hoặc kết nối thiết bị trước.");
+                return;
+            }
         }
-    }
 
-    private void sendFileOrFolder(File file, Peer peer) {
-        System.out.println("Sending " + file.getName() + " to " + peer.getUsername());
-        NetworkManager.getInstance().getClientService().sendFileOrFolder(peer.getIpAddress(), file,
+        lblStatus.setText("Đang gửi...");
+        progressBar.setProgress(0);
+
+        NetworkManager.getInstance().getClientService().sendFileOrFolder(targetIp, selectedFile,
                 new org.file.transfer.network.P2PClientService.TransferProgressListener() {
                     @Override
                     public void onProgress(double percentage) {
-                        // Could update a progress bar here
+                        Platform.runLater(() -> {
+                            progressBar.setProgress(percentage / 100.0);
+                            lblStatus.setText(String.format("Đang gửi... %.1f%%", percentage));
+                        });
                     }
 
                     @Override
                     public void onComplete(boolean success) {
-                        javafx.application.Platform.runLater(() -> {
+                        Platform.runLater(() -> {
                             if (success) {
-                                showAlert("Transfer Complete", "Successfully sent " + file.getName());
+                                lblStatus.setText("Hoàn tất!");
+                                progressBar.setProgress(1.0);
+                                showAlert("Thành công", "Đã gửi file: " + selectedFile.getName());
                             } else {
-                                showAlert("Transfer Failed", "Failed to send " + file.getName());
+                                lblStatus.setText("Thất bại");
+                                showAlert("Lỗi", "Quá trình gửi file thất bại.");
                             }
                         });
                     }

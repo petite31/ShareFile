@@ -3,60 +3,62 @@ package org.file.transfer.controller;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ListView;
-import org.file.transfer.db.HistoryRepository;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.cell.PropertyValueFactory;
 import org.file.transfer.model.Peer;
-import org.file.transfer.model.TransferHistory;
 import org.file.transfer.network.NetworkManager;
 import org.file.transfer.network.UDPDiscoveryService;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
 import java.util.Set;
 
 public class NearbyDevicesController implements UDPDiscoveryService.PeerDiscoveryListener {
 
-    @FXML
-    private ListView<Peer> devicesListView;
-
-    private HistoryRepository historyRepository = new HistoryRepository();
+    @FXML private TableView<Peer> tablePeers;
+    @FXML private TableColumn<Peer, String> colName;
+    @FXML private TableColumn<Peer, String> colIp;
 
     @FXML
     public void initialize() {
-        // Setup listener for incoming connection requests defined in
-        // MainLayoutController usually,
-        // but let's handle discovery here.
+        // Map thuộc tính từ class Peer vào cột
+        colName.setCellValueFactory(new PropertyValueFactory<>("username"));
+        colIp.setCellValueFactory(new PropertyValueFactory<>("ipAddress"));
+
         NetworkManager.getInstance().getDiscoveryService().setListener(this);
     }
 
     @Override
     public void onPeerDiscovered(Set<Peer> peers) {
-        devicesListView.getItems().clear();
-        devicesListView.getItems().addAll(peers);
+        Platform.runLater(() -> {
+            tablePeers.getItems().clear();
+            tablePeers.getItems().addAll(peers);
+        });
     }
 
     @FXML
-    private void connectToSelected() {
-        Peer selected = devicesListView.getSelectionModel().getSelectedItem();
+    private void connectToPeer() {
+        Peer selected = tablePeers.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            showAlert("Selection Error", "Please select a device to connect to.");
+            showAlert("Lỗi", "Vui lòng chọn một thiết bị để kết nối.");
             return;
         }
 
-        // Run UI task to show connecting
         new Thread(() -> {
-            boolean accepted = NetworkManager.getInstance().getClientService()
-                    .requestConnection(selected.getIpAddress());
+            boolean accepted = NetworkManager.getInstance().getClientService().requestConnection(selected.getIpAddress());
             Platform.runLater(() -> {
                 if (accepted) {
                     SessionManager.getInstance().setConnectedPeer(selected);
-                    showAlert("Connection Successful", "You are now connected to " + selected.getUsername());
+                    showAlert("Thành công", "Đã kết nối với " + selected.getUsername());
                 } else {
-                    showAlert("Connection Rejected", "The user rejected your connection request or is unavailable.");
+                    showAlert("Từ chối", "Người dùng đã từ chối hoặc không phản hồi.");
                 }
             });
         }).start();
+    }
+
+    @FXML
+    private void refreshPeers() {
+        tablePeers.getItems().clear();
+        // Có thể gọi lại hàm startDiscovery() nếu cần thiết
     }
 
     private void showAlert(String title, String content) {

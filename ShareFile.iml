@@ -19,5 +19,8 @@
         <jarDirectory url="file://C:/Program Files/Java/javafx-sdk-21.0.10/lib" recursive="false" />
       </library>
     </orderEntry>
+    <orderEntry type="library" name="mysql-connector-java-8.0.18" level="project" />
+    <orderEntry type="library" name="javafx" level="project" />
+    <orderEntry type="library" name="libfx" level="project" />
   </component>
 </module>

@@ -6,21 +6,20 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 public class DatabaseConnection {
-    // Left empty/configurable as requested
+    // Sửa 3 dòng này cho khớp với thông tin bạn nhập lúc mở HeidiSQL
     private static final String URL = "jdbc:mysql://localhost:3306/network_code";
-    private static final String USERNAME = "root";
-    private static final String PASSWORD = "3306";
+    private static final String USERNAME = "root"; // Thường mặc định là root
+    private static final String PASSWORD = "";     // Nếu lúc vào HeidiSQL không cần pass thì để trống ""
 
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USERNAME, PASSWORD);
     }
 
-    // Optional: Initialize database tables if they don't exist
     public static void initializeDatabase() {
         try (Connection conn = getConnection();
-                Statement stmt = conn.createStatement()) {
+             Statement stmt = conn.createStatement()) {
 
-            // Create Users table
+            // Code tạo bảng như cũ của bạn...
             String createUsersTable = "CREATE TABLE IF NOT EXISTS users (" +
                     "id INT AUTO_INCREMENT PRIMARY KEY, " +
                     "username VARCHAR(50) UNIQUE NOT NULL, " +
@@ -28,7 +27,6 @@ public class DatabaseConnection {
                     ")";
             stmt.execute(createUsersTable);
 
-            // Create History table
             String createHistoryTable = "CREATE TABLE IF NOT EXISTS transfer_history (" +
                     "id INT AUTO_INCREMENT PRIMARY KEY, " +
                     "file_name VARCHAR(255) NOT NULL, " +

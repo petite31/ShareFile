@@ -38,12 +38,12 @@ public class MainLayoutController implements P2PConnectionServer.ConnectionReque
     }
 
     @FXML
-    private void showSendFiles() {
+    private void showSend() {
         loadPage("SendFiles.fxml");
     }
 
     @FXML
-    private void showReceiveFiles() {
+    private void showReceive() {
         loadPage("ReceiverFiles.fxml");
     }
 

@@ -19,19 +19,22 @@
             <VBox alignment="CENTER" spacing="15.0" style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 40; -fx-min-width: 350;">
                 
                 <Label styleClass="header-label" text="Create Account" />
-        
+
                 <VBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="5.0">
                      <Label style="-fx-font-size: 12px; -fx-text-fill: #666;" text="Username" />
                      <TextField fx:id="usernameField" maxWidth="Infinity" promptText="Choose a username" />
                 </VBox>
-        
+
                 <VBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="5.0">
-                     <Label style="-fx-font-size: 12px; -fx-text-fill: #666;" text="Password" />
-                     <PasswordField fx:id="passwordField" maxWidth="Infinity" promptText="Choose a password" />
+                    <Label style="-fx-font-size: 12px; -fx-text-fill: #666;" text="Password" />
+                    <PasswordField fx:id="passwordField" maxWidth="Infinity" promptText="Choose a password" />
                 </VBox>
-                
-        
-        
+
+                <VBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="5.0">
+                    <Label style="-fx-font-size: 12px; -fx-text-fill: #666;" text="Confirm Password" />
+                    <PasswordField fx:id="confirmPasswordField" maxWidth="Infinity" promptText="Confirm your password" />
+                </VBox>
+
                 <Button fx:id="registerButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#handleRegister" text="Sign Up" />
         
                 <Hyperlink onAction="#switchToLogin" text="Already have an account? Login" />
